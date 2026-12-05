@@ -85,6 +85,21 @@ st.markdown("""
         font-weight: 600;
     }
 
+    .stButton > button {
+    border-radius: 8px;
+    font-weight: 600;
+    }
+
+    /* Hide Streamlit's main menu */
+    #MainMenu {
+    visibility: hidden;
+    }
+
+    /* Hide the toolbar */
+    [data-testid="stToolbar"] {
+    display: none;
+    }
+
 </style>
 """, unsafe_allow_html=True)
 
