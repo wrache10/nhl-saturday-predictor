@@ -4,6 +4,7 @@ import pandas as pd
 import json
 from pathlib import Path
 import matplotlib.pyplot as plt
+from datetime import datetime, timedelta
 plt.rcParams.update({
 
     'figure.facecolor': '#0B1425',
@@ -92,6 +93,56 @@ st.markdown("""
 # ----------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
+
+# ----------------------------------------
+# Automatically refresh outdated predictions
+# ----------------------------------------
+
+def check_for_updates():
+
+    # Determine the upcoming Saturday
+    today = datetime.now()
+
+    next_saturday = (
+        today + timedelta(days=(5 - today.weekday()) % 7)
+    ).date()
+
+    predictions_path = BASE_DIR / 'upcoming_predictions.csv'
+
+    # Check whether saved predictions exist
+    if not predictions_path.exists():
+        return True
+
+    # Retrieve the date of the saved predictions
+    saved_predictions = pd.read_csv(predictions_path)
+
+    if saved_predictions.empty:
+        return True
+
+    saved_date = pd.to_datetime(
+        saved_predictions['GameDate'].iloc[0]
+    ).date()
+
+    # Determine whether predictions are outdated
+    return saved_date < next_saturday
+
+
+# Automatically refresh if predictions are outdated
+if check_for_updates():
+
+    try:
+        with st.spinner(
+            'Generating predictions for the upcoming Saturday...'
+        ):
+            refresh_predictions()
+
+        st.success('Predictions automatically updated!')
+
+    except Exception as error:
+        st.warning(f'Automatic refresh failed: {error}')
+
+        if not (BASE_DIR / 'upcoming_predictions.csv').exists():
+            st.stop()
 
 # ----------------------------------------
 # Prediction refresh controls
