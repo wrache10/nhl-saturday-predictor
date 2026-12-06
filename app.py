@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import matplotlib.pyplot as plt
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 plt.rcParams.update({
 
     'figure.facecolor': '#0B1425',
@@ -37,9 +38,10 @@ from predictions import refresh_predictions
 # ----------------------------------------
 
 st.set_page_config(
-    page_title='NHL Saturday Predictor',
-    page_icon='🏒',
-    layout='wide'
+    page_title="NHL Saturday Predictor",
+    page_icon="🏒",
+    layout="wide",
+    initial_sidebar_state="auto"
 )
 
 # Custom sports dashboard styling
@@ -96,16 +98,6 @@ st.markdown("""
     font-weight: 600;
     }
 
-    /* Hide Streamlit's main menu */
-    #MainMenu {
-    visibility: hidden;
-    }
-
-    /* Hide the toolbar */
-    [data-testid="stToolbar"] {
-    display: none;
-    }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -114,6 +106,7 @@ st.markdown("""
 # ----------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
+TIME_ZONE = ZoneInfo("America/Denver")
 
 # ----------------------------------------
 # Automatically refresh outdated predictions
@@ -122,7 +115,7 @@ BASE_DIR = Path(__file__).resolve().parent
 def check_for_updates():
 
     # Determine the upcoming Saturday
-    today = datetime.now()
+    today = datetime.now(TIME_ZONE)
 
     next_saturday = (
         today + timedelta(days=(5 - today.weekday()) % 7)
@@ -424,15 +417,14 @@ st.markdown(
 st.caption(game_date.strftime('%A, %B %d, %Y'))
 
 # Display when predictions were last generated
-if 'last_updated' in metrics:
-
+if metrics.get('last_updated'):
     last_updated = pd.to_datetime(
-        metrics['last_updated']
-    )
+        metrics['last_updated'], utc=True
+    ).tz_convert(TIME_ZONE)
 
     st.caption(
         f"Last updated: "
-        f"{last_updated.strftime('%B %d, %Y at %I:%M %p')}"
+        f"{last_updated.strftime('%B %d, %Y at %I:%M %p %Z')}"
     )
 
 

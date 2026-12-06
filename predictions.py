@@ -5,12 +5,15 @@ import requests
 import json
 import statsmodels.api as sm
 import time
+from zoneinfo import ZoneInfo
 
 from datetime import datetime as dt, timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 BASE_URL = 'https://api-web.nhle.com/v1/'
+# Use Mountain Time for prediction updates
+TIME_ZONE = ZoneInfo("America/Denver")
 
 CACHE_DIR = BASE_DIR / 'nhl_cache'
 CACHE_DIR.mkdir(exist_ok=True)
@@ -120,13 +123,42 @@ def get_season_data(team, season, use_cache=False):
 def refresh_predictions():
 
     # Identify the upcoming Saturday
-    today = dt.now()
+    today = dt.now(TIME_ZONE)
 
     next_saturday = (
         today + timedelta(
             days=(5 - today.weekday()) % 7
         )
     ).date()
+
+    # Identify the Saturday preceding the upcoming Saturday
+    previous_saturday = next_saturday - timedelta(days=7)
+
+    # Retrieve the previous Saturday's game schedule
+    previous_schedule = get_data(f'schedule/{previous_saturday}')
+
+    previous_games = [
+        game
+        for day in previous_schedule['gameWeek']
+        if day['date'] == str(previous_saturday)
+        for game in day['games']
+        if game['gameType'] == 2
+        ]
+
+    # Check whether any games are still unfinished
+    unfinished_games = [
+        game for game in previous_games
+        if game.get('gameState') not in ['OFF', 'FINAL']
+        and game.get('gameScheduleState') != 'PPD'
+        ]       
+
+    # Prevent premature updates
+    if unfinished_games:
+        raise ValueError(
+            f"{len(unfinished_games)} games from "
+            f"{previous_saturday} have not finished yet. "
+            "Predictions will update once all games are complete."
+            )
 
     # Identify the current and previous seasons
     start_year = (
@@ -575,9 +607,7 @@ def refresh_predictions():
         'top_five_accuracy': float(top_five_accuracy),
         'baseline_accuracy': float(baseline_accuracy),
         'average_correct': float(average_correct),
-        'last_updated': dt.now().isoformat(
-            timespec='seconds'
-        )
+        'last_updated': dt.now(TIME_ZONE).isoformat(timespec='seconds')
     }
 
     # ------------------------------------
