@@ -1053,6 +1053,17 @@ with tab5:
             historical['GameDate']
         )
 
+                # Temporary diagnostic
+        st.write(
+            "Latest historical matchup:",
+            historical['GameDate'].max()
+        )
+
+        st.write(
+            "Latest weekly result:",
+            pd.to_datetime(weekly_results['GameDate']).max()
+        )
+
         # Identify available Saturdays
         available_dates = sorted(
             historical['GameDate'].unique(),

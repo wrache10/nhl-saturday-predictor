@@ -629,6 +629,11 @@ def refresh_predictions():
         index=False
     )
 
+    print(
+        "Historical predictions saved through:",
+        historical_predictions['GameDate'].max()
+    )
+
     with open(
         BASE_DIR / 'performance_metrics.json', 'w'
     ) as file:
