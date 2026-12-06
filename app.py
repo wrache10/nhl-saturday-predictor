@@ -46,9 +46,15 @@ st.set_page_config(
 st.markdown("""
 <style>
 
+    :root {
+    color-scheme: dark;
+}
+
     .stApp {
-        background-color: #0B1425;
-    }
+    color-scheme: dark;
+    background-color: #0B1425;
+    color: #F1F5F9;
+}
 
     [data-testid="stMetric"] {
         background-color: #17263B;
