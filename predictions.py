@@ -624,6 +624,11 @@ def refresh_predictions():
         index=False
     )
 
+    historical_predictions.to_csv(
+        BASE_DIR / 'historical_predictions.csv',
+        index=False
+    )
+
     with open(
         BASE_DIR / 'performance_metrics.json', 'w'
     ) as file:
