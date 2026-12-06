@@ -1054,15 +1054,15 @@ with tab5:
         )
 
                 # Temporary diagnostic
-        st.write(
-            "Latest historical matchup:",
-            historical['GameDate'].max()
-        )
+        #st.write(
+         #   "Latest historical matchup:",
+          #  historical['GameDate'].max()
+        #)
 
-        st.write(
-            "Latest weekly result:",
-            pd.to_datetime(weekly_results['GameDate']).max()
-        )
+        #st.write(
+         #   "Latest weekly result:",
+          #  pd.to_datetime(weekly_results['GameDate']).max()
+        #)
 
         # Identify available Saturdays
         available_dates = sorted(
